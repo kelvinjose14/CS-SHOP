@@ -3,7 +3,7 @@
 // varios carritos abiertos: al pasar de uno a otro, el actual queda en espera. No descuentan existencia
 // ni la apartan; eso pasa al cobrar (sales.create), que además borra la venta en espera cobrada.
 const { AppError, now, text, int, round2 } = require('../util');
-const { audit } = require('./common');
+const { audit, isAdmin } = require('./common');
 const products = require('./products');
 
 const MAX_LINES = 200;
@@ -62,20 +62,34 @@ function list(ctx) {
 
 // Retomar: el carrito con los datos de hoy de cada gorra (existencia, precio de lista). Sigue guardada
 // hasta cobrarla, volver a suspenderla o descartarla: si se cierra la pantalla, no se pierde.
+// El vendedor no puede cambiar precios: si el dueño cambió el precio mientras la venta esperaba, la retoma
+// con el precio de hoy (si no, al cobrar le saldría "Sólo el administrador puede cambiar el precio").
+// El administrador conserva el precio con que la dejó, que pudo ser uno especial.
 function get(ctx, { id }) {
   const h = ctx.db.get('SELECT * FROM held_sales WHERE id = ?', [id]);
   if (!h) throw new AppError('Esa venta en espera ya no existe (la cobró o la descartó otra persona).');
   const d = JSON.parse(h.data);
+  const admin = isAdmin(ctx);
   const lines = [];
   const missing = [];
+  let repriced = 0;
   for (const l of d.lines) {
+    let p;
     try {
-      lines.push({ ...l, p: products.get(ctx, { id: l.product_id }) });
+      p = products.get(ctx, { id: l.product_id });
     } catch {
       missing.push(l.product_id);
+      continue;
+    }
+    const list = d.sale_type === 'mayor' ? p.price_wholesale : p.price_retail;
+    if (!admin && round2(l.unit_price) !== round2(list)) {
+      lines.push({ ...l, unit_price: list, p });
+      repriced++;
+    } else {
+      lines.push({ ...l, p });
     }
   }
-  return { id: h.id, label: h.label, ...d, lines, missing: missing.length };
+  return { id: h.id, label: h.label, ...d, lines, missing: missing.length, repriced };
 }
 
 function remove(ctx, { id }) {

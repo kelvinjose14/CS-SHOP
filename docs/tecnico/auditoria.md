@@ -1,4 +1,8 @@
-# Auditoría de producción (26/09/2026)
+# Auditorías
+
+Dos auditorías: la de producción (26/09/2026), abajo, y la [del 30/11/2026](#auditoría-del-30112026), al final.
+
+## Auditoría de producción (26/09/2026)
 
 Revisión completa del sistema antes del piloto, hecha como si se entregara al cliente. Cada hallazgo se comprobó ejecutándolo:
 - en la app real, con los datos de muestra;
@@ -6,7 +10,7 @@ Revisión completa del sistema antes del piloto, hecha como si se entregara al c
 
 La sección **Estado** dice qué se corrigió y dónde está la prueba.
 
-## Lo que se verificó y está bien
+### Lo que se verificó y está bien
 
 - **Interfaz y núcleo conectados:**
   - todas las operaciones que pide la interfaz existen y todas las del núcleo se usan;
@@ -24,7 +28,7 @@ La sección **Estado** dice qué se corrigió y dónde está la prueba.
 - **Red, copias, migración, rendimiento y exportación a PDF y CSV:** todo verificado.
 - **Datos sensibles:** ningún secreto en el repositorio. El registro de errores no guarda contraseñas ni la clave de red.
 
-## Errores que había que corregir antes de producción
+### Errores que había que corregir antes de producción
 
 | # | Hallazgo | Evidencia | Estado |
 |---|---|---|---|
@@ -33,7 +37,7 @@ La sección **Estado** dice qué se corrigió y dónde está la prueba.
 | 3.3 | **Anular una compra no devolvía el costo promedio** | Costo 100 → compra a 500 → 300 → anular → seguía en 300 | **Corregido (1.2.0):** vuelve al costo de antes, o se quita lo que aportó la compra si otra lo cambió después ([Reglas, 1](../producto/reglas-de-negocio.md#1-costo-de-cada-gorra-costo-promedio)) |
 | 3.4 | **No se podía corregir** un abono, un pago a proveedor ni una entrada, depósito o retiro de caja | Única salida: anular la venta completa | **Corregido (1.2.0):** anulación por el administrador con motivo y movimiento contrario (RF-NUE-11, DT-28) |
 
-## Seguridad
+### Seguridad
 
 | # | Hallazgo | Estado |
 |---|---|---|
@@ -47,7 +51,7 @@ La sección **Estado** dice qué se corrigió y dónde está la prueba.
 
 Pruebas: `test/controles.test.js`, `test/backup.test.js`, `test/network.test.js` y `test/ui/controles.test.js`.
 
-## Mejoras
+### Mejoras
 
 Todas **corregidas en la 1.3.0**. Las decisiones están en [Decisiones](../producto/decisiones.md) (DT-29 a DT-35) y las reglas en [Reglas de negocio](../producto/reglas-de-negocio.md).
 
@@ -65,7 +69,7 @@ Todas **corregidas en la 1.3.0**. Las decisiones están en [Decisiones](../produ
 | 2.10 | El CSV usa comas: correcto con Windows en español de República Dominicana; con otra región, Excel lo muestra en una columna | El CSV usa el separador y los decimales de la **región de Windows de cada PC**. También se puede fijar en Configuración (DT-34) |
 | 2.11 | La base no restringe los montos con `CHECK` (solo el núcleo los valida) | Reglas en la propia base (migración 5): montos mayores que cero, importes que cuadran y movimientos de inventario coherentes con la existencia. Si el núcleo dejara pasar un dato imposible, la base lo rechaza |
 
-## Funciones que no existen
+### Funciones que no existen
 
 - **ITBIS, NCF y RNC del negocio en el recibo.** Quedaron fuera por DT-06; conviene confirmarlo con el contador.
 - **Recibo de abono.**
@@ -74,7 +78,7 @@ Todas **corregidas en la 1.3.0**. Las decisiones están en [Decisiones](../produ
 - **Factura en PDF o por WhatsApp.**
 - **Uso desde celular o tablet** (DP-09).
 
-## Pruebas pendientes (en la tienda)
+### Pruebas pendientes (en la tienda)
 
 - Windows 10/11 real, con el antivirus de la tienda.
 - Impresora de tickets (58 y 80 mm) y lector de código de barras reales.
@@ -87,3 +91,31 @@ Todas **corregidas en la 1.3.0**. Las decisiones están en [Decisiones](../produ
 - Probar con el hardware real de la tienda.
 
 Todas están en el [plan del piloto](../piloto/README.md) y la [lista de aceptación](../piloto/aceptacion.md).
+
+## Auditoría del 30/11/2026
+
+Revisión de lo que entró desde la auditoría de producción (versiones 1.4 a 1.9) y del repositorio, sobre `main` (`155094e`). No se cambió nada para auditar: los hallazgos se corrigieron después, en la 1.9.1.
+
+**Lo que se verificó y está bien:**
+- **Pruebas:** 108 de lógica, 31 de 33 de interfaz (las 2 que fallaron, abajo) y rendimiento con 3 años de datos: todo por debajo de 1 segundo (lo más lento, el dashboard ejecutivo de 3 años, 0.38 s).
+- **Cuadre:** dos simulaciones al azar con dos cajas (administrador y vendedor), con 1,807 ventas en 132 días:
+  - también hubo ventas en espera, devoluciones con y sin reingreso, anulaciones de ventas, compras y abonos, apartados, gastos, movimientos y cierres de caja;
+  - cuadran la existencia con sus movimientos, lo pagado y el balance de cada venta y compra, lo esperado de cada cierre de caja, las cuentas por cobrar y la contabilidad;
+  - las ventas en espera cobradas ya no están en espera;
+  - la base queda íntegra y sin claves foráneas rotas.
+  Un apartado vencido sigue "activo" hasta que se vende o se cancela, pero ya no aparta: es lo esperado (DT-39).
+- **Seguridad:** todo texto que se muestra se escapa; la ventana está aislada (`contextIsolation`, `sandbox`, CSP sin scripts externos, sin navegación); cada operación del núcleo y del proceso principal revisa el perfil; la red sigue cifrada.
+- **Actualizaciones:** el programa busca la versión marcada como "última" en GitHub (v1.9.0).
+
+| # | Hallazgo | Estado |
+|---|---|---|
+| A1 | **El interruptor del CRM (DT-50) no estaba publicado:** la tienda seguía viendo el CRM | **Corregido (1.9.1)** |
+| A2 | **No se podía publicar:** una prueba de interfaz pedía ventas "el mes anterior" en la base de muestra (agosto y septiembre de 2026) y falla desde noviembre. El CI corre las pruebas antes de armar el instalador | **Corregido (1.9.1):** la prueba acepta las dos formas de la comparación; las cifras las verifica `test/ejecutivo.test.js` con fechas simuladas |
+| A3 | **Electron 44.4.5 con dos avisos de seguridad**, uno alto (certificados eMudhra comprometidos, GHSA-jr5w-w6x2-84p9) y uno moderado (GHSA-x562-297c-g43g) | **Corregido (1.9.1):** Electron 44.11.6 |
+| A4 | **Venta en espera con un precio que cambió:** el vendedor no podía cobrarla ("Sólo el administrador puede cambiar el precio") | **Corregido (1.9.1):** el vendedor la retoma con el precio de hoy y un aviso; el administrador conserva el suyo. `test/novedades19.test.js` |
+| A5 | **Otro proyecto en el repositorio** (el marcador, `marcador/`): no entra al instalador, pero publica su descarga en las mismas Releases que las actualizaciones. Hoy va marcada "no es la última"; si alguna vez se publicara sin esa marca, las PCs de la tienda dejarían de encontrar actualizaciones | **En curso:** se pasa a su propio repositorio |
+| A6 | **`main` sin protección** en un repositorio público | **En curso:** protección de `main` |
+| A7 | Instalador sin firma (sin certificado en el CI) | Pendiente del dueño (DT-18), como en la auditoría anterior |
+| A8 | La prueba de red entre dos PCs (`test/ui/network.test.js`) falló 2 de 5 veces; repetida, pasa | Abierto: vigilar en el CI |
+| A9 | Archivo que sobra en la raíz: `python_barcode-0.16.1-py3-none-any.whl` (228 KB) | Abierto |
+| A10 | Avisos en herramientas de compilación (undici, fast-uri, minimatch); no van dentro del programa | Abierto, sin riesgo para la tienda |

@@ -345,6 +345,7 @@ App.register({
       }
       $('#pos-note', root).value = held.note || '';
       held.lines.forEach((hl) => { const l = { p: hl.p, qty: hl.qty, unit_price: hl.unit_price }; sale.lines.push(l); addLine(l, { animate: false }); });
+      if (held.repriced) toast(`El precio de ${held.repriced === 1 ? '1 gorra cambió' : `${held.repriced} gorras cambió`} mientras la venta esperaba: se usa el precio de hoy.`);
       if (held.missing) toast(`${held.missing} ${held.missing === 1 ? 'gorra ya no existe y se quitó' : 'gorras ya no existen y se quitaron'} del carrito.`, 'error');
     } else if (params.held) {
       toast('Esa venta en espera ya no existe (la cobró o la descartó otra persona).', 'error');

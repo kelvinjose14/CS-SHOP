@@ -56,6 +56,25 @@ test('venta en espera: se guarda, se retoma con los datos de hoy y al cobrarla d
   assert.equal(call('sales.heldList').length, 0);
 });
 
+test('venta en espera: si el precio cambió mientras esperaba, el vendedor la retoma con el de hoy y la cobra', async () => {
+  const { call, seller } = await setup();
+  const p = call('products.save', { name: 'Gorra Precio', price_retail: 1000, price_wholesale: 800, initial_stock: 5 });
+  const id = seller.call('sales.hold', { lines: [{ product_id: p, qty: 1, unit_price: 1000 }] });
+  const mayor = seller.call('sales.hold', { sale_type: 'mayor', lines: [{ product_id: p, qty: 2, unit_price: 800 }] });
+  call('products.save', { ...call('products.get', { id: p }), id: p, price_retail: 1200, price_wholesale: 900 });
+  // El administrador conserva el precio con que se dejó (pudo ser uno especial).
+  assert.equal(call('sales.heldGet', { id }).lines[0].unit_price, 1000);
+  // El vendedor no puede cambiar precios: la retoma con el de hoy, se le avisa y la cobra.
+  const h = seller.call('sales.heldGet', { id });
+  assert.deepEqual([h.lines[0].unit_price, h.repriced], [1200, 1]);
+  seller.call('sales.create', { held_id: id, items: h.lines.map((l) => ({ product_id: l.product_id, qty: l.qty, unit_price: l.unit_price })), payments: [{ method: 'efectivo', amount: 1200 }] });
+  // Al por mayor, el precio por mayor de hoy.
+  const m = seller.call('sales.heldGet', { id: mayor });
+  assert.deepEqual([m.lines[0].unit_price, m.repriced], [900, 1]);
+  seller.call('sales.create', { held_id: mayor, sale_type: 'mayor', items: m.lines.map((l) => ({ product_id: l.product_id, qty: l.qty, unit_price: l.unit_price })), payments: [{ method: 'efectivo', amount: 1800 }] });
+  assert.equal(call('sales.heldList').length, 0);
+});
+
 test('buscador global: producto, cliente, venta por número y proveedor (solo el administrador)', async () => {
   const { call, seller } = await setup();
   const p = call('products.save', { name: 'Gorra Buscada Yankees', price_retail: 1000, initial_stock: 3 });
