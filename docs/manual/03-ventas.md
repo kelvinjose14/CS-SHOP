@@ -50,7 +50,7 @@ Si un cliente fue a buscar dinero o a probarse otra gorra, no hace falta borrar 
 
 1. Pulse **Poner en espera (F4)**. El carrito se guarda y la pantalla queda lista para el siguiente cliente.
 2. Arriba, en **Carritos**, se ve cada venta en espera con su nombre (el del cliente, o la hora), cuántos artículos tiene y el total.
-3. Para retomarla, púlsela. Vuelve con su cliente, su tipo de venta, su descuento, su nota y sus gorras, con la existencia de hoy. Si en ese momento había otro carrito con gorras, ese queda en espera solo.
+3. Para retomarla, púlsela. Vuelve con su cliente, su tipo de venta, su descuento, su nota y sus gorras, con la existencia de hoy. Si el administrador cambió el precio de una gorra mientras la venta esperaba, el vendedor la retoma con el precio de hoy y un aviso lo dice. Si en ese momento había otro carrito con gorras, ese queda en espera solo.
 4. **+ Nueva** deja el carrito actual en espera y empieza uno vacío.
 5. Al cobrarla deja de estar en espera. **Descartar esta venta** la borra sin cobrar.
 

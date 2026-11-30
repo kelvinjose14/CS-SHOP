@@ -35,7 +35,9 @@ test('categoría en el producto y dashboard ejecutivo con comparaciones, pronós
   await win.waitForSelector('#ex-forecast');
   assert.equal(await win.$$eval('.kpis .kpi', (x) => x.length), 8);
   assert.match(await text(win, '[data-kpi=sales]'), /Ventas netas/);
-  assert.match(await text(win, '[data-kpi=sales]'), /vs el mes anterior/);
+  // La base de muestra solo tiene ventas de agosto y septiembre de 2026: según la fecha de hoy, el mes anterior
+  // tiene ventas o no. Las cifras de la comparación las verifica test/ejecutivo.test.js con fechas simuladas.
+  assert.match(await text(win, '[data-kpi=sales]'), /vs el mes anterior|Sin datos en el mes anterior/);
   assert.match(await text(win, '[data-kpi=margin]'), /pts vs|Sin datos/);
   assert.match(await text(win, '#ex-forecast'), /Pronóstico de cierre de/);
   assert.match(await text(win, '#ex-inventory'), /Rotación del inventario/);

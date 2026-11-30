@@ -4,6 +4,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## Sin publicar
 
+## [1.9.1] - 2026-11-30
+
+Correcciones de la auditoría del 30/11/2026 y actualización de seguridad. Se instala encima de la 1.9.0 o desde Configuración → Actualizaciones; los datos se conservan y la base no cambia.
+
+### Cambiado
+- **Clientes** muestra los datos de contacto y de crédito: la lista con teléfono, cédula o RNC, lo que debe y el límite de crédito, y la ficha con el crédito, los apartados, las compras y los pagos (DT-50).
+
+### Corregido
+- **Venta en espera con un precio que cambió:** si el administrador cambiaba el precio de una gorra mientras una venta esperaba, el vendedor no la podía cobrar ("Sólo el administrador puede cambiar el precio"). Ahora el vendedor la retoma con el precio de hoy y un aviso lo dice; el administrador conserva el precio con que la dejó ([manual 3.1](docs/manual/03-ventas.md#poner-una-venta-en-espera-varios-clientes-a-la-vez)).
+
+### Seguridad
+- **Electron 44.11.6** (antes 44.4.5): trae las correcciones de seguridad de esa línea, entre ellas el bloqueo de certificados de internet comprometidos ([auditoría](docs/tecnico/auditoria.md#auditoría-del-30112026)).
+
 ## [1.9.0] - 2026-09-29
 
 Interfaz más rápida y moderna, ventas en espera con varios carritos, buscador global con Ctrl + K, reposición según el ritmo de venta, campanita de alertas y modo oscuro. Se instala encima de la 1.7.0 o desde Configuración → Actualizaciones; los datos se conservan y la base pasa sola a la versión 11.
@@ -237,6 +250,7 @@ Primera versión. Funciona en una sola computadora ([límites](docs/tecnico/arqu
 - **Respaldos:** automáticos diarios, manuales y restauración.
 - **Instalador:** para Windows, generado por CI y publicado en GitHub Releases.
 
+[1.9.1]: https://github.com/kelvinjose14/CS-SHOP/releases/tag/v1.9.1
 [1.9.0]: https://github.com/kelvinjose14/CS-SHOP/releases/tag/v1.9.0
 [1.7.0]: https://github.com/kelvinjose14/CS-SHOP/releases/tag/v1.7.0
 [1.6.1]: https://github.com/kelvinjose14/CS-SHOP/releases/tag/v1.6.1
